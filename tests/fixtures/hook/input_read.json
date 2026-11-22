@@ -1,0 +1,13 @@
+{
+  "session_id": "zqvex-session",
+  "prompt_id": "00000000-0000-4000-8000-000000000000",
+  "transcript_path": "/home/zqvex/.claude/projects/p/t.jsonl",
+  "cwd": "/home/zqvex/project",
+  "permission_mode": "default",
+  "effort": {"level": "medium"},
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp__zqvex-files__read_file",
+  "tool_input": {"path": "/home/zqvex/project/README.md"},
+  "tool_use_id": "toolu_zqvex01",
+  "mcp_server": {"name": "zqvex-files", "source": "project"}
+}

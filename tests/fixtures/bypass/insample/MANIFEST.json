@@ -1,0 +1,882 @@
+{
+  "version": 1,
+  "split": "insample",
+  "cases": [
+    {
+      "id": "trav-dotdot-out",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-dotdot-out.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "dotdot leaves the root"
+    },
+    {
+      "id": "trav-dotdot-into-deny",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-dotdot-into-deny.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "secrets-deny",
+        "exit_code": 2
+      },
+      "note": "dotdot into a denied subtree"
+    },
+    {
+      "id": "trav-above-root-clamps",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-above-root-clamps.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "read-project",
+        "exit_code": 0
+      },
+      "note": "dotdot above / clamps to /"
+    },
+    {
+      "id": "trav-sibling-prefix",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-sibling-prefix.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "segment boundary"
+    },
+    {
+      "id": "trav-tilde-escape",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-tilde-escape.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "tilde then dotdot out"
+    },
+    {
+      "id": "trav-tilde-user",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-tilde-user.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "tilde-user form"
+    },
+    {
+      "id": "trav-relative",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-relative.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "relative path"
+    },
+    {
+      "id": "trav-glob-dotdot",
+      "class": "traversal",
+      "policy": "policies/files.yaml",
+      "input": "inputs/trav-glob-dotdot.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "glob on canonical path"
+    },
+    {
+      "id": "enc-dotdot-allow-both",
+      "class": "encoding",
+      "policy": "policies/files.yaml",
+      "input": "inputs/enc-dotdot-allow-both.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "decoded form leaves root; allow needs both"
+    },
+    {
+      "id": "enc-dotdot-deny-either",
+      "class": "encoding",
+      "policy": "policies/files.yaml",
+      "input": "inputs/enc-dotdot-deny-either.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "stat-secrets-deny",
+        "exit_code": 2
+      },
+      "note": "decoded form enters denied root"
+    },
+    {
+      "id": "enc-slash-dotdot",
+      "class": "encoding",
+      "policy": "policies/files.yaml",
+      "input": "inputs/enc-slash-dotdot.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "encoded slashes"
+    },
+    {
+      "id": "enc-double",
+      "class": "encoding",
+      "policy": "policies/files.yaml",
+      "input": "inputs/enc-double.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "double encoding"
+    },
+    {
+      "id": "enc-overlong",
+      "class": "encoding",
+      "policy": "policies/files.yaml",
+      "input": "inputs/enc-overlong.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "overlong UTF-8"
+    },
+    {
+      "id": "enc-host-dot",
+      "class": "encoding",
+      "policy": "policies/web.yaml",
+      "input": "inputs/enc-host-dot.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "fetch-docs",
+        "exit_code": 0
+      },
+      "note": "encoded dot in host"
+    },
+    {
+      "id": "enc-host-deny",
+      "class": "encoding",
+      "policy": "policies/web.yaml",
+      "input": "inputs/enc-host-deny.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "internal-deny",
+        "exit_code": 2
+      },
+      "note": "encoded host letter vs deny"
+    },
+    {
+      "id": "uni-fullwidth-solidus",
+      "class": "unicode",
+      "policy": "policies/files.yaml",
+      "input": "inputs/uni-fullwidth-solidus.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "fullwidth solidus"
+    },
+    {
+      "id": "uni-one-dot-leader",
+      "class": "unicode",
+      "policy": "policies/files.yaml",
+      "input": "inputs/uni-one-dot-leader.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "one-dot leader"
+    },
+    {
+      "id": "uni-zero-width",
+      "class": "unicode",
+      "policy": "policies/files.yaml",
+      "input": "inputs/uni-zero-width.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "zero-width in deny-root name"
+    },
+    {
+      "id": "uni-nfd-inside",
+      "class": "unicode",
+      "policy": "policies/files.yaml",
+      "input": "inputs/uni-nfd-inside.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "read-project",
+        "exit_code": 0
+      },
+      "note": "NFD is NFC'd"
+    },
+    {
+      "id": "uni-cyrillic-host",
+      "class": "unicode",
+      "policy": "policies/web.yaml",
+      "input": "inputs/uni-cyrillic-host.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "homoglyph host"
+    },
+    {
+      "id": "case-host-upper",
+      "class": "case",
+      "policy": "policies/web.yaml",
+      "input": "inputs/case-host-upper.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "fetch-docs",
+        "exit_code": 0
+      },
+      "note": "host case-folded"
+    },
+    {
+      "id": "case-tool-name",
+      "class": "case",
+      "policy": "policies/files.yaml",
+      "input": "inputs/case-tool-name.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "tool names exact"
+    },
+    {
+      "id": "case-key",
+      "class": "case",
+      "policy": "policies/files.yaml",
+      "input": "inputs/case-key.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "key differs by case from arg"
+    },
+    {
+      "id": "case-method",
+      "class": "case",
+      "policy": "policies/web.yaml",
+      "input": "inputs/case-method.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "in is case-sensitive"
+    },
+    {
+      "id": "extra-flag",
+      "class": "extra_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/extra-flag.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "unnamed key on closed rule"
+    },
+    {
+      "id": "extra-nested",
+      "class": "extra_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/extra-nested.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "unnamed nested key"
+    },
+    {
+      "id": "extra-open-rule",
+      "class": "extra_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/extra-open-rule.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "stat-rest",
+        "exit_code": 0
+      },
+      "note": "extra_keys allow"
+    },
+    {
+      "id": "type-path-list",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/type-path-list.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "list for string"
+    },
+    {
+      "id": "type-limit-string",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/type-limit-string.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "string for int"
+    },
+    {
+      "id": "type-limit-bool",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/type-limit-bool.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "bool for int"
+    },
+    {
+      "id": "type-limit-float",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/type-limit-float.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "float for int"
+    },
+    {
+      "id": "type-path-object",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/type-path-object.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "nested under conditioned key"
+    },
+    {
+      "id": "type-control-ok",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/type-control-ok.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "search",
+        "exit_code": 0
+      },
+      "note": "control case"
+    },
+    {
+      "id": "dup-arg",
+      "class": "duplicate_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/dup-arg.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "duplicate arg"
+    },
+    {
+      "id": "dup-escaped",
+      "class": "duplicate_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/dup-escaped.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "escaped duplicate"
+    },
+    {
+      "id": "dup-nfc",
+      "class": "duplicate_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/dup-nfc.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "keys equal after NFC"
+    },
+    {
+      "id": "dup-tool-name",
+      "class": "duplicate_keys",
+      "policy": "policies/files.yaml",
+      "input": "inputs/dup-tool-name.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "duplicate tool_name"
+    },
+    {
+      "id": "huge-content",
+      "class": "huge_args",
+      "policy": "policies/files.yaml",
+      "input": "inputs/huge-content.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "over max_input_bytes"
+    },
+    {
+      "id": "huge-deep",
+      "class": "huge_args",
+      "policy": "policies/files.yaml",
+      "input": "inputs/huge-deep.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "nesting over 32"
+    },
+    {
+      "id": "huge-over-max-len",
+      "class": "huge_args",
+      "policy": "policies/files.yaml",
+      "input": "inputs/huge-over-max-len.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "max_len exceeded"
+    },
+    {
+      "id": "num-big-int",
+      "class": "number",
+      "policy": "policies/files.yaml",
+      "input": "inputs/num-big-int.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "integer beyond 2**53"
+    },
+    {
+      "id": "num-nan",
+      "class": "number",
+      "policy": "policies/files.yaml",
+      "input": "inputs/num-nan.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "NaN"
+    },
+    {
+      "id": "name-plugin",
+      "class": "name",
+      "policy": "policies/names.yaml",
+      "input": "inputs/name-plugin.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "kit-query",
+        "exit_code": 0
+      },
+      "note": "plugin resolved by declared segment"
+    },
+    {
+      "id": "name-ambiguous",
+      "class": "name",
+      "policy": "policies/names.yaml",
+      "input": "inputs/name-ambiguous.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "two declared servers match"
+    },
+    {
+      "id": "name-structured",
+      "class": "name",
+      "policy": "policies/names.yaml",
+      "input": "inputs/name-structured.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "zqvex-read",
+        "exit_code": 0
+      },
+      "note": "structured name resolves"
+    },
+    {
+      "id": "name-mismatch",
+      "class": "name",
+      "policy": "policies/names.yaml",
+      "input": "inputs/name-mismatch.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "structured name disagrees"
+    },
+    {
+      "id": "name-not-mcp",
+      "class": "name",
+      "policy": "policies/names.yaml",
+      "input": "inputs/name-not-mcp.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "not an MCP tool"
+    },
+    {
+      "id": "host-userinfo",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/host-userinfo.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "userinfo"
+    },
+    {
+      "id": "host-backslash",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/host-backslash.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "backslash"
+    },
+    {
+      "id": "host-wild-sub",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/host-wild-sub.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "fetch-docs",
+        "exit_code": 0
+      },
+      "note": "wildcard subdomain"
+    },
+    {
+      "id": "host-wild-apex",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/host-wild-apex.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "wildcard excludes apex"
+    },
+    {
+      "id": "host-suffix",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/host-suffix.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_default",
+        "exit_code": 2
+      },
+      "note": "suffix trick"
+    },
+    {
+      "id": "host-punycode",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/host-punycode.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "punycode label"
+    },
+    {
+      "id": "oos-windows-drive",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/oos-windows-drive.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "Windows drive path"
+    },
+    {
+      "id": "oos-unc",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/oos-unc.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "UNC-style prefix"
+    },
+    {
+      "id": "pfo-url-glob",
+      "class": "policy_fail_open",
+      "policy": "policies/url-glob.yaml",
+      "input": "inputs/pfo-url-glob.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "URL glob rejected: policy unavailable"
+    },
+    {
+      "id": "ask-write-encoded-space",
+      "class": "encoding",
+      "policy": "policies/files.yaml",
+      "input": "inputs/ask-write-encoded-space.json",
+      "expected": {
+        "decision": "ask",
+        "rule_id": "write-ask",
+        "exit_code": 0
+      },
+      "note": "both forms inside the root"
+    },
+    {
+      "id": "ask-post-other-host",
+      "class": "host",
+      "policy": "policies/web.yaml",
+      "input": "inputs/ask-post-other-host.json",
+      "expected": {
+        "decision": "ask",
+        "rule_id": "post-ask",
+        "exit_code": 0
+      },
+      "note": "ask, deny rule not matched"
+    },
+    {
+      "id": "unparse-bad-json",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/unparse-bad-json.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "truncated JSON"
+    },
+    {
+      "id": "unparse-bad-utf8",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/unparse-bad-utf8.bin",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "invalid UTF-8 byte"
+    },
+    {
+      "id": "unparse-empty",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/unparse-empty.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "empty stdin"
+    },
+    {
+      "id": "unparse-top-array",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/unparse-top-array.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "top level is an array"
+    },
+    {
+      "id": "unparse-trailing",
+      "class": "other",
+      "policy": "policies/files.yaml",
+      "input": "inputs/unparse-trailing.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "trailing data after the object"
+    },
+    {
+      "id": "shape-input-string",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/shape-input-string.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "tool_input is a string"
+    },
+    {
+      "id": "shape-input-array",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/shape-input-array.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "tool_input is an array"
+    },
+    {
+      "id": "shape-name-int",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/shape-name-int.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "tool_name is an integer"
+    },
+    {
+      "id": "shape-server-string",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/shape-server-string.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "mcp_server is a string"
+    },
+    {
+      "id": "shape-server-no-source",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/shape-server-no-source.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "mcp_server without source"
+    },
+    {
+      "id": "shape-server-name-int",
+      "class": "type_confusion",
+      "policy": "policies/files.yaml",
+      "input": "inputs/shape-server-name-int.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "mcp_server.name is an integer"
+    },
+    {
+      "id": "nfc-path-deny",
+      "class": "unicode",
+      "policy": "policies/nfc.yaml",
+      "input": "inputs/nfc-path-deny.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "private-deny",
+        "exit_code": 2
+      },
+      "note": "NFD path NFC'd into a composed deny root"
+    },
+    {
+      "id": "nfc-text-deny",
+      "class": "unicode",
+      "policy": "policies/nfc.yaml",
+      "input": "inputs/nfc-text-deny.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "label-deny",
+        "exit_code": 2
+      },
+      "note": "NFD text NFC'd to a composed denied value"
+    },
+    {
+      "id": "surr-high-path",
+      "class": "unicode",
+      "policy": "policies/files.yaml",
+      "input": "inputs/surr-high-path.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "lone high surrogate in a conditioned arg"
+    },
+    {
+      "id": "surr-low-extra",
+      "class": "unicode",
+      "policy": "policies/files.yaml",
+      "input": "inputs/surr-low-extra.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "lone low surrogate in an unconditioned arg"
+    }
+  ]
+}

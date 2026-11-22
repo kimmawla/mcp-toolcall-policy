@@ -1,0 +1,27 @@
+version: 1
+settings: {on_allow: grant}
+rules:
+  - id: notes-read
+    effect: allow
+    server: zqvex-notes
+    tool: read
+    when: [{arg: path, path_under: [/srv/notes]}]
+    reason: Notes.
+  - id: private-deny
+    effect: deny
+    server: zqvex-notes
+    tool: read
+    when: [{arg: path, path_under: ["/srv/notes/caf\u00e9"]}]
+    reason: Private folder, written in composed form.
+  - id: label-deny
+    effect: deny
+    server: zqvex-notes
+    tool: tag
+    when: [{arg: label, in: ["caf\u00e9"]}]
+    reason: Reserved label, written in composed form.
+  - id: tag-rest
+    effect: allow
+    server: zqvex-notes
+    tool: tag
+    extra_keys: allow
+    reason: Other labels.

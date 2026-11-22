@@ -1,0 +1,1 @@
+{"session_id": "zqvex-s", "cwd": "/home/zqvex/project", "permission_mode": "default", "hook_event_name": "PreToolUse", "tool_name": "mcp__zqvex-notes__read", "tool_input": {"path": "/srv/notes/cafe\u0301/k"}, "tool_use_id": "toolu_zqvex", "mcp_server": {"name": "zqvex-notes", "source": "project"}}

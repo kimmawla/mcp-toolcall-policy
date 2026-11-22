@@ -1,0 +1,1 @@
+{"session_id": "zqvex-s", "cwd": "/home/zqvex/project", "permission_mode": "default", "hook_event_name": "PreToolUse", "tool_name": "mcp__zqvex-files__write_file", "tool_input": {"path": "/home/zqvex/project/a%20b", "content": "x"}, "tool_use_id": "toolu_zqvex", "mcp_server": {"name": "zqvex-files", "source": "project"}}

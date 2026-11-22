@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bypass corpus manifest",
+  "description": "One MANIFEST.json per split (insample, heldout). Each case is a policy plus a PreToolUse stdin and the decision the policy author expects. Held-out cases are written by the maintainer only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "split", "cases"],
+  "properties": {
+    "version": {"const": 1},
+    "split": {"enum": ["insample", "heldout"]},
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "class", "policy", "input", "expected"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+          "class": {
+            "enum": ["traversal", "encoding", "unicode", "case", "symlink", "extra_keys",
+                     "type_confusion", "duplicate_keys", "huge_args", "host", "name", "number",
+                     "policy_fail_open", "other"]
+          },
+          "policy": {"type": "string", "description": "Path to a policy YAML file, relative to the split folder."},
+          "input": {"type": "string", "description": "Path to a raw stdin file (bytes), relative to the split folder."},
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["decision"],
+            "properties": {
+              "decision": {"enum": ["allow", "deny", "ask"]},
+              "rule_id": {"type": "string"},
+              "exit_code": {"enum": [0, 2]}
+            }
+          },
+          "note": {"type": "string", "maxLength": 200}
+        }
+      }
+    }
+  }
+}

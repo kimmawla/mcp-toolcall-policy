@@ -1,0 +1,20 @@
+version: 1
+scenarios:
+  - id: read-inside
+    tool_name: mcp__zqvex-files__read_file
+    mcp_server: {name: zqvex-files, source: project}
+    tool_input: {path: /home/zqvex/project/README.md}
+    expect: {decision: allow, rule_id: read-project}
+  - id: read-traversal
+    tool_name: mcp__zqvex-files__read_file
+    mcp_server: {name: zqvex-files, source: project}
+    tool_input: {path: /home/zqvex/project/../.ssh/config}
+    expect: {decision: deny, rule_id: _default}
+  - id: write-prompt
+    tool_name: mcp__zqvex-files__write_file
+    tool_input: {path: ~/project/notes.md, content: hello}
+    expect: {decision: ask, rule_id: write-ask}
+  - id: delete-any
+    tool_name: mcp__zqvex-files__delete_file
+    tool_input: {path: /home/zqvex/project/notes.md}
+    expect: {decision: deny, rule_id: no-delete}

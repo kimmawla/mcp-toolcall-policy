@@ -1,0 +1,23 @@
+version: 1
+settings: {on_allow: grant}
+rules:
+  - id: fetch-docs
+    effect: allow
+    server: zqvex-web
+    tool: fetch
+    when:
+      - {arg: url, host_in: [docs.zqvex.test, "*.cdn.zqvex.test"]}
+      - {arg: method, in: [GET, HEAD]}
+    reason: Docs fetches.
+  - id: internal-deny
+    effect: deny
+    server: zqvex-web
+    tool: "*"
+    when: [{arg: url, host_in: [internal.zqvex.test]}]
+    reason: Internal hosts.
+  - id: post-ask
+    effect: ask
+    server: zqvex-web
+    tool: post
+    extra_keys: allow
+    reason: Posts need a prompt.

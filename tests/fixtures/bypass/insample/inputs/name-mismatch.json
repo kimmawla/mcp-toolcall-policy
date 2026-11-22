@@ -1,0 +1,1 @@
+{"session_id": "zqvex-s", "cwd": "/home/zqvex/project", "permission_mode": "default", "hook_event_name": "PreToolUse", "tool_name": "mcp__plugin_zqvex-kit_db__query", "tool_input": {}, "tool_use_id": "toolu_zqvex", "mcp_server": {"name": "zqvex", "source": "project"}}

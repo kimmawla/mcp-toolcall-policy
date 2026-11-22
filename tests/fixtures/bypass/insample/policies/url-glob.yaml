@@ -1,0 +1,9 @@
+version: 1
+settings: {on_allow: grant}
+rules:
+  - id: api-only
+    effect: allow
+    server: zqvex-web
+    tool: fetch
+    when: [{arg: url, glob: "https://docs.zqvex.test/api/**"}]
+    reason: API only.

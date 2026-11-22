@@ -1,0 +1,44 @@
+[project]
+name = "mcp-toolcall-policy"
+version = "0.0.0"
+description = "An execution-free policy decision engine for MCP tool calls, with a Claude Code PreToolUse hook adapter. It decides allow, deny, or ask from a YAML policy. It never runs tools or MCP servers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+keywords = ["mcp", "model-context-protocol", "policy", "claude-code", "hooks", "security"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = [
+    "pyyaml>=6.0.3",
+]
+
+[project.urls]
+Repository = "https://github.com/kimmawla/mcp-toolcall-policy"
+Issues = "https://github.com/kimmawla/mcp-toolcall-policy/issues"
+
+[project.scripts]
+mcp-toolcall-policy = "mcp_toolcall_policy.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.3",
+    "types-pyyaml>=6.0.12.20261113",
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src/mcp_toolcall_policy", "scripts/eval_bypass.py"]

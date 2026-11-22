@@ -1,0 +1,55 @@
+version: 1
+settings: {home: /home/zqvex, on_allow: grant, max_input_bytes: 8192}
+rules:
+  - id: read-project
+    effect: allow
+    server: zqvex-files
+    tool: read_file
+    when: [{arg: path, path_under: [/home/zqvex/project]}]
+    reason: Reads inside the project.
+  - id: secrets-deny
+    effect: deny
+    server: zqvex-files
+    tool: read_file
+    when: [{arg: path, path_under: [/home/zqvex/project/.secrets]}]
+    reason: Secrets folder.
+  - id: write-ask
+    effect: ask
+    server: zqvex-files
+    tool: write_file
+    when:
+      - {arg: path, path_under: [/home/zqvex/project]}
+      - {arg: content, max_len: 4096}
+    reason: Writes need a prompt.
+  - id: no-delete
+    effect: deny
+    server: "*"
+    tool: delete_file
+    reason: Deletes are never permitted.
+  - id: list-docs
+    effect: allow
+    server: zqvex-files
+    tool: list_dir
+    when: [{arg: path, glob: "/home/zqvex/project/docs/**", canon: path}]
+    reason: List docs.
+  - id: search
+    effect: allow
+    server: zqvex-files
+    tool: search
+    when:
+      - {arg: mode, in: [fast, full]}
+      - {arg: limit, in: [10, 50]}
+      - {arg: query, max_len: 200}
+    reason: Bounded search.
+  - id: stat-secrets-deny
+    effect: deny
+    server: zqvex-files
+    tool: stat
+    when: [{arg: path, path_under: [/home/zqvex/project/.secrets]}]
+    reason: No stat on secrets.
+  - id: stat-rest
+    effect: allow
+    server: zqvex-files
+    tool: stat
+    extra_keys: allow
+    reason: Stat other paths.

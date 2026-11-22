@@ -1,0 +1,21 @@
+version: 1
+settings: {on_allow: grant}
+rules:
+  - id: kit-query
+    effect: allow
+    server: plugin_zqvex-kit_db
+    tool: query
+    extra_keys: allow
+    reason: Plugin queries.
+  - id: zqvex-read
+    effect: allow
+    server: zqvex
+    tool: _read
+    extra_keys: allow
+    reason: Read.
+  - id: zqvex2-read
+    effect: allow
+    server: zqvex_
+    tool: read
+    extra_keys: allow
+    reason: Read.

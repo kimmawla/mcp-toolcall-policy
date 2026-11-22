@@ -1,0 +1,10 @@
+{
+  "session_id": "zqvex-session",
+  "transcript_path": "/home/zqvex/.claude/projects/p/t.jsonl",
+  "cwd": "/home/zqvex/project",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp__zqvex-files__read_file",
+  "tool_input": {"path": "/etc/hosts"},
+  "tool_use_id": "toolu_zqvex04"
+}

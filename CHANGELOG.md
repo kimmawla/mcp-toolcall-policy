@@ -1,0 +1,13 @@
+# Changelog
+
+## Unreleased
+
+- v0.1 engine: strict YAML policy loader and validator with warnings, canonicalization (paths,
+  hosts, text), decision engine (default deny, deny-overrides, ask), tool-name resolution without
+  splitting on `__`, Claude Code PreToolUse hook adapter, hash-chained decision log.
+- CLI: `hook`, `validate [--strict]`, `test`, `explain`, `check`, `log-verify`, `--version`.
+- Out-of-scope inputs fail closed: nested arguments under a conditioned key, Windows-style paths,
+  non-ASCII or punycode hosts, URL path matching.
+- In-sample bypass corpus and `scripts/eval_bypass.py` (counts only). Added cases for unparseable
+  input, hook input shape, NFC against composed deny rules, and lone surrogates.
+- Project scaffold: specs, threat model, hook contract.
