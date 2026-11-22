@@ -1,0 +1,21 @@
+version: 1
+settings: {on_allow: grant}
+rules:
+  - id: fetch-sub
+    effect: allow
+    server: zqvex-web
+    tool: fetch
+    when: [{arg: url, host_in: ["*.zqvex.test"]}]
+    reason: Subdomains of zqvex.test.
+  - id: data-read
+    effect: allow
+    server: zqvex-files
+    tool: read_file
+    when: [{arg: path, path_under: [/srv/data]}]
+    reason: Data folder.
+  - id: data-deny
+    effect: deny
+    server: zqvex-files
+    tool: read_file
+    when: [{arg: path, path_under: [/srv/data/Kit, /srv/data/secret, /srv/data/internal, /srv/data/keys]}]
+    reason: Reserved folders.

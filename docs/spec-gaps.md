@@ -9,6 +9,14 @@ an allow rule on `/Users/kim` and a deny rule on `/Users/kim/.ssh`, the input `/
 matches no deny rule, although a case-insensitive filesystem (default macOS, Windows) opens the
 denied file.
 
+The same gap covers characters that change under case folding or compatibility normalization. The
+spec decides them exactly (section 5.2): KELVIN SIGN (U+212A) becomes ASCII `K` under NFC and is
+matched as `K`; long s (U+017F), dotted capital I (U+0130), and fullwidth Latin letters survive NFC
+and are matched as themselves, so `/srv/data/` + long s + `ecret` misses a deny root on
+`/srv/data/secret`. A filesystem that applies Unicode case folding or compatibility normalization
+to names could resolve such a path to the denied name. The in-sample `fold-path-*` cases record the
+spec's decisions.
+
 **Recommendation:** document this as a v0.1 limitation. A `path_case` setting is an option for v0.2.
 
 ## 2. IPv4-mapped IPv6 hosts

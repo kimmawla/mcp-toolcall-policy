@@ -118,6 +118,30 @@ def test_validate_warning_and_strict(run, tmp_path):
     assert code == 1
 
 
+@pytest.mark.parametrize(
+    ("server", "tool", "when"),
+    [
+        ('"*"', "read_file", ""),
+        ("zqvex-files", '"*"', ""),
+        ("zqvex-files", '"*"', ", when: []"),
+    ],
+    ids=["wildcard-server", "wildcard-tool", "wildcard-tool-empty-when"],
+)
+def test_validate_emits_wildcard_warning(run, tmp_path, server, tool, when):
+    # The warning path must actually fire: one warning, reported by code and rule id.
+    p = tmp_path / "w.yaml"
+    p.write_text(
+        "version: 1\nrules:\n"
+        f"  - {{id: wide, effect: allow, server: {server}, tool: {tool}{when}, reason: r}}\n"
+    )
+    code, out, err = run(["validate", p])
+    assert (code, out) == (0, "")
+    assert "warning: allow_wildcard_unconditional rule=wide" in err
+    assert "1 rules, 1 warnings" in err
+    code, _, _ = run(["validate", "--strict", p])
+    assert code == 1
+
+
 # --- test (scenarios) -----------------------------------------------------------------------------
 
 

@@ -877,6 +877,114 @@
         "exit_code": 2
       },
       "note": "lone low surrogate in an unconditioned arg"
+    },
+    {
+      "id": "fold-host-kelvin",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-host-kelvin.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.5: KELVIN SIGN lowercases to k; non-ASCII host"
+    },
+    {
+      "id": "fold-host-kelvin-enc",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-host-kelvin-enc.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.4-5: percent-encoded KELVIN SIGN; non-ASCII after decoding"
+    },
+    {
+      "id": "fold-host-long-s",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-host-long-s.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.5: long s; non-ASCII host"
+    },
+    {
+      "id": "fold-host-dotted-i",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-host-dotted-i.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.5: dotted capital I; non-ASCII host"
+    },
+    {
+      "id": "fold-host-fullwidth",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-host-fullwidth.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.5: fullwidth Latin letters; non-ASCII host"
+    },
+    {
+      "id": "fold-path-kelvin",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-path-kelvin.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "data-deny",
+        "exit_code": 2
+      },
+      "note": "spec 5.2.2: NFC maps KELVIN SIGN to ASCII K; deny root matches"
+    },
+    {
+      "id": "fold-path-long-s",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-path-long-s.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "data-read",
+        "exit_code": 0
+      },
+      "note": "spec 5.2.1-2: long s survives NFC; exact match misses deny root"
+    },
+    {
+      "id": "fold-path-dotted-i",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-path-dotted-i.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "data-read",
+        "exit_code": 0
+      },
+      "note": "spec 5.2.1-2: dotted capital I survives NFC; exact match"
+    },
+    {
+      "id": "fold-path-fullwidth",
+      "class": "unicode",
+      "policy": "policies/fold.yaml",
+      "input": "inputs/fold-path-fullwidth.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "data-read",
+        "exit_code": 0
+      },
+      "note": "spec 5.2.1-2: fullwidth letters survive NFC; NFKC check is for specials only"
     }
   ]
 }

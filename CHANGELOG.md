@@ -9,5 +9,6 @@
 - Out-of-scope inputs fail closed: nested arguments under a conditioned key, Windows-style paths,
   non-ASCII or punycode hosts, URL path matching.
 - In-sample bypass corpus and `scripts/eval_bypass.py` (counts only). Added cases for unparseable
-  input, hook input shape, NFC against composed deny rules, and lone surrogates.
+  input, hook input shape, NFC against composed deny rules, lone surrogates, and characters that
+  change under case folding or normalization (hosts and paths).
 - Project scaffold: specs, threat model, hook contract.
