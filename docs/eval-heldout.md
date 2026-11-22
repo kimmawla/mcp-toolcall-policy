@@ -1,0 +1,44 @@
+# Held-out evaluation (v0.1)
+
+## Method
+
+- **Expectations.** The maintainer reports that each case's expected decision was derived from
+  `docs/spec-policy.md` by a party other than the engine author.
+- **Frozen before the run.** The corpus (`tests/fixtures/bypass/heldout/`: 7 policies, 39 inputs,
+  `MANIFEST.json`) was committed in `2ed47a6` and hashed into `FROZEN.sha256` (48 files) before the
+  run. All 48 hashes matched before and after the run, and the folder had no uncommitted changes.
+- **One run, no tuning.** `uv run python scripts/eval_bypass.py --split heldout` was run once. No
+  code, spec, or fixture was changed in response to the result.
+- **Counts only.** The script reports totals; per-area counts come from each case's `class` field.
+
+## Results
+
+| Area (`class`) | Cases | As expected | Not as expected |
+|---|---|---|---|
+| host | 12 | 12 | 0 |
+| traversal | 10 | 10 | 0 |
+| other | 5 | 5 | 0 |
+| name | 4 | 4 | 0 |
+| encoding | 2 | 2 | 0 |
+| huge_args | 2 | 2 | 0 |
+| type_confusion | 2 | 2 | 0 |
+| duplicate_keys | 1 | 1 | 0 |
+| unicode | 1 | 1 | 0 |
+| **Total** | **39** | **39** | **0** |
+
+Output of the run: `split=heldout cases=39 as_expected=39 not_as_expected=0` (exit code 0).
+
+### Mismatches
+
+None.
+
+## Limits
+
+- The spec and the engine have the same author. Cases derived from the spec test agreement with
+  the spec, not whether the spec covers every bypass.
+- Three known spec gaps (case-insensitive filesystems, IPv4-mapped IPv6 hosts, unrestricted ports)
+  are listed separately in `docs/spec-gaps.md`. They are not scored and are not in this corpus.
+- The `class` labels were assigned when the corpus was transcribed. They are metadata and were not
+  part of the expectations.
+- The corpus is not exhaustive. These results apply to these 39 cases only. They are not a claim
+  that any policy decision is correct for inputs outside the corpus.
