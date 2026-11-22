@@ -985,6 +985,78 @@
         "exit_code": 0
       },
       "note": "spec 5.2.1-2: fullwidth letters survive NFC; NFKC check is for specials only"
+    },
+    {
+      "id": "v6-mapped-dotted",
+      "class": "host",
+      "policy": "policies/ipv6.yaml",
+      "input": "inputs/v6-mapped-dotted.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.7: IPv4-mapped (::ffff:0:0/96), dotted form"
+    },
+    {
+      "id": "v6-mapped-hex",
+      "class": "host",
+      "policy": "policies/ipv6.yaml",
+      "input": "inputs/v6-mapped-hex.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.7: IPv4-mapped (::ffff:0:0/96), hex form"
+    },
+    {
+      "id": "v6-compat",
+      "class": "host",
+      "policy": "policies/ipv6.yaml",
+      "input": "inputs/v6-compat.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.7: IPv4-compatible (::/96)"
+    },
+    {
+      "id": "v6-nat64",
+      "class": "host",
+      "policy": "policies/ipv6.yaml",
+      "input": "inputs/v6-nat64.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.7: NAT64 (64:ff9b::/96)"
+    },
+    {
+      "id": "v6-6to4",
+      "class": "host",
+      "policy": "policies/ipv6.yaml",
+      "input": "inputs/v6-6to4.json",
+      "expected": {
+        "decision": "deny",
+        "rule_id": "_fail_closed",
+        "exit_code": 2
+      },
+      "note": "spec 5.3.7: 6to4 (2002::/16)"
+    },
+    {
+      "id": "v6-control",
+      "class": "host",
+      "policy": "policies/ipv6.yaml",
+      "input": "inputs/v6-control.json",
+      "expected": {
+        "decision": "allow",
+        "rule_id": "fetch-rest",
+        "exit_code": 0
+      },
+      "note": "spec 5.3.7: ordinary IPv6 is compressed and matched as before"
     }
   ]
 }

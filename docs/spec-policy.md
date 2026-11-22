@@ -278,10 +278,16 @@ Input is a bare host (optionally with `:port`) or an absolute URL (`scheme://...
 7. IP literals: if the last label is all digits or starts with `0x`, the host must be dotted-quad
    decimal without leading zeros, each part 0..255; any other numeric or hex form (`127.1`,
    `0x7f.0.0.1`, `017.0.0.1`, `2130706433`) is an error. IPv6 (bracketed in input) is compressed to
-   canonical lowercase form without brackets.
+   canonical lowercase form without brackets, except that an address in a range that embeds an IPv4
+   address is an error (`ipv4_embedded_ipv6`), in any spelling: `::ffff:0:0/96` (IPv4-mapped),
+   `::/96` (IPv4-compatible; this includes `::` and `::1`), `64:ff9b::/96` (NAT64), and `2002::/16`
+   (6to4). Such a form can reach an IPv4 address that a deny rule names in dotted-quad form without
+   matching it. Other IPv6 addresses, including neighbours of these ranges such as
+   `64:ff9b:1::/48`, are compressed and matched as ordinary IPv6.
 
 A canonical **policy host** is a bare host equal to its own canonicalization, an unbracketed IPv6
-address in compressed form, or `*.` followed by a canonical non-IP host.
+address in compressed form outside the IPv4-embedding ranges of step 7, or `*.` followed by a
+canonical non-IP host.
 
 ### 5.4 `glob`
 
@@ -391,3 +397,10 @@ rule id that no scenario reported.
   Code versions before v2.1.274 do not send `mcp_server`; then only declared servers resolve.
 - Decision log locking uses `fcntl.flock` and is POSIX-only.
 - Symlinks are not resolved (lexical paths only).
+- Path matching is case-sensitive and lexical. On a case-insensitive filesystem (the macOS
+  default), a path that differs from a deny root only in case (`/Users/zqvex/.SSH` against a deny
+  root `/Users/zqvex/.ssh`) does not match the deny rule but can reach the file it names. The same
+  holds for characters that a filesystem folds or normalizes but NFC does not (for example long s,
+  U+017F). Write deny roots in every plausible case form, or prefer allow-listing: an allow root
+  in the wrong case fails closed.
+- `host_in` ignores ports (section 5.3 step 3): any port on an allowed host matches.

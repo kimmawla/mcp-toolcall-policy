@@ -15,6 +15,11 @@ _HEX = frozenset("0123456789abcdefABCDEF")
 _HOST_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789-_.")
 _SCHEME_FIRST = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 _SCHEME_REST = _SCHEME_FIRST | frozenset("0123456789+.-")
+# IPv6 ranges that embed an IPv4 address (spec 5.3 step 7): mapped, compatible, NAT64, 6to4.
+_IPV4_EMBEDDED_NETS = tuple(
+    ipaddress.IPv6Network(n)
+    for n in ("::ffff:0:0/96", "::/96", "64:ff9b::/96", "2002::/16")
+)
 
 
 class CanonError(ValueError):
@@ -259,9 +264,12 @@ def canonical_host(value: str) -> str:
         if "%" in inner or not inner.isascii():
             raise CanonError("bad_ipv6")
         try:
-            return ipaddress.IPv6Address(inner).compressed
+            addr = ipaddress.IPv6Address(inner)
         except ValueError:
             raise CanonError("bad_ipv6") from None
+        if any(addr in net for net in _IPV4_EMBEDDED_NETS):
+            raise CanonError("ipv4_embedded_ipv6")
+        return addr.compressed
 
     host = authority
     if ":" in host:
@@ -295,9 +303,12 @@ def is_canonical_host(value: str) -> bool:
         return canon == rest and not _looks_numeric(rest.split(".")[-1])
     if ":" in value and "/" not in value and "[" not in value:
         try:
-            return ipaddress.IPv6Address(value).compressed == value
+            addr = ipaddress.IPv6Address(value)
         except ValueError:
             return False
+        return addr.compressed == value and not any(
+            addr in net for net in _IPV4_EMBEDDED_NETS
+        )
     try:
         return canonical_host(value) == value
     except CanonError:

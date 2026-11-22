@@ -36,5 +36,11 @@ Only `hook` writes to stdout. Every other command reports on stderr.
 - These fail closed (deny) rather than being supported: nested arguments under a conditioned key,
   Windows-style paths, non-ASCII or punycode hosts, URL path matching.
 - Paths are lexical only; symlinks are not resolved.
+- Path matching is case-sensitive. On a case-insensitive filesystem (the macOS default), a path that
+  differs from a deny root only in case can reach the file the deny rule names. Write deny roots in
+  every plausible case form, or prefer allow-listing.
+- `host_in` ignores ports: any port on an allowed host matches.
+- IPv6 hosts that embed an IPv4 address (IPv4-mapped, IPv4-compatible including `::1`, NAT64, 6to4)
+  fail closed instead of being matched.
 - The decision log is tamper-evident, not tamper-proof, and its file locking is POSIX-only. It never
   contains argument values.

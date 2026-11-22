@@ -42,3 +42,22 @@ None.
   part of the expectations.
 - The corpus is not exhaustive. These results apply to these 39 cases only. They are not a claim
   that any policy decision is correct for inputs outside the corpus.
+
+## Regression run after spec-gap fixes
+
+**This is a regression run, not a held-out result.** The first run above used up the held-out set.
+This run only checks that the spec-gap changes did not change any held-out decision. It is not an
+independent measure of the engine.
+
+- **Change under test:** IPv6 hosts that embed an IPv4 address now fail closed (spec 5.3 step 7).
+  Case-insensitive paths and ignored ports became documented limitations (spec section 9), with no
+  engine change.
+- **Fixtures:** all 48 hashes in `FROZEN.sha256` matched before and after the run, and the folder
+  had no uncommitted changes.
+- **Run:** `uv run python scripts/eval_bypass.py --split heldout` was run once.
+
+| Cases | As expected | Not as expected |
+|---|---|---|
+| 39 | 39 | 0 |
+
+Output: `split=heldout cases=39 as_expected=39 not_as_expected=0` (exit code 0). No mismatches.

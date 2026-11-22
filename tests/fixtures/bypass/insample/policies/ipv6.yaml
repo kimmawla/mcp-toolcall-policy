@@ -1,0 +1,15 @@
+version: 1
+settings: {on_allow: grant}
+rules:
+  - id: metadata-deny
+    effect: deny
+    server: zqvex-web
+    tool: fetch
+    when: [{arg: url, host_in: ["169.254.169.254"]}]
+    reason: Metadata address.
+  - id: fetch-rest
+    effect: allow
+    server: zqvex-web
+    tool: fetch
+    extra_keys: allow
+    reason: Other hosts.

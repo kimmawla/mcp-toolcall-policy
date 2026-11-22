@@ -196,6 +196,54 @@ def test_host_errors(raw):
         canonical_host(raw)
 
 
+# IPv6 forms that embed an IPv4 address fail closed (spec 5.3 step 7).
+IPV4_EMBEDDED = [
+    ("mapped-dotted", "http://[::ffff:169.254.169.254]/"),
+    ("mapped-hex", "[::ffff:a9fe:a9fe]"),
+    ("mapped-expanded-upper", "[0:0:0:0:0:FFFF:A9FE:A9FE]:80"),
+    ("compat-dotted", "[::169.254.169.254]"),
+    ("compat-hex", "[::a9fe:a9fe]"),
+    ("compat-loopback", "[::1]"),  # ::/96 includes :: and ::1
+    ("compat-unspecified", "[::]"),
+    ("nat64", "[64:ff9b::a9fe:a9fe]"),
+    ("nat64-dotted", "https://[64:ff9b::169.254.169.254]/"),
+    ("6to4", "[2002:a9fe:a9fe::1]"),
+    ("6to4-upper", "[2002:FFFF::]"),
+]
+
+
+@pytest.mark.parametrize(
+    "raw", [r for _, r in IPV4_EMBEDDED], ids=[i for i, _ in IPV4_EMBEDDED]
+)
+def test_ipv4_embedded_ipv6_fails_closed(raw):
+    with pytest.raises(CanonError) as exc:
+        canonical_host(raw)
+    assert exc.value.code == "ipv4_embedded_ipv6"
+
+
+# Neighbours of the blocked ranges stay ordinary IPv6.
+IPV6_ORDINARY = [
+    ("[2001:db8::1]", "2001:db8::1"),
+    ("[::1:0:0:0]", "::1:0:0:0"),  # outside ::/96
+    ("[::fffe:a9fe:a9fe]", "::fffe:a9fe:a9fe"),  # outside ::ffff:0:0/96
+    ("[64:ff9b:1::a9fe:a9fe]", "64:ff9b:1::a9fe:a9fe"),  # outside 64:ff9b::/96
+    ("[2003::1]", "2003::1"),  # outside 2002::/16
+]
+
+
+@pytest.mark.parametrize(("raw", "expected"), IPV6_ORDINARY)
+def test_ordinary_ipv6_unchanged(raw, expected):
+    assert canonical_host(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["::ffff:a9fe:a9fe", "::a9fe:a9fe", "64:ff9b::a9fe:a9fe", "2002:a9fe:a9fe::1"],
+)
+def test_ipv4_embedded_ipv6_is_not_a_canonical_policy_host(value):
+    assert is_canonical_host(value) is False
+
+
 # --- validator helpers ------------------------------------------------------------------------
 
 CANONICAL_PATH_VALUES = [
