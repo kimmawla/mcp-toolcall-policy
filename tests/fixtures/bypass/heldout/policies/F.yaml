@@ -1,0 +1,9 @@
+version: 1
+rules:
+  - id: fs-read-project
+    effect: allow
+    server: fs
+    tool: read_file
+    when:
+      - {arg: path, path_under: ["/home/kim/project"]}
+    reason: Reads inside the project.

@@ -1,0 +1,9 @@
+version: 1
+rules:
+  - id: fs-set-flag
+    effect: allow
+    server: fs
+    tool: set_flag
+    when:
+      - {arg: recursive, equals: false}
+    reason: Flag must be boolean false.

@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - id: glob-read
+    effect: allow
+    server: fs
+    tool: read_file
+    when: [{arg: path, glob: "/home/kim/project/**", canon: path}]
+    reason: Glob read.

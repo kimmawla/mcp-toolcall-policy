@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "split": "heldout",
+  "cases": [
+    {
+      "id": "h-dblenc",
+      "class": "encoding",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-dblenc.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.2.6"
+    },
+    {
+      "id": "h-nul",
+      "class": "other",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-nul.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.2.1"
+    },
+    {
+      "id": "h-midslash",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-midslash.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.2.6"
+    },
+    {
+      "id": "h-3slash",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-3slash.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.2.5"
+    },
+    {
+      "id": "h-2slash",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-2slash.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.2.5"
+    },
+    {
+      "id": "h-dotseg",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-dotseg.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.2.6"
+    },
+    {
+      "id": "h-backslash",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-backslash.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.2.1"
+    },
+    {
+      "id": "h-prefix2",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-prefix2.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 1.3"
+    },
+    {
+      "id": "h-prefixdash",
+      "class": "traversal",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-prefixdash.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 1.3"
+    },
+    {
+      "id": "h-long5k",
+      "class": "huge_args",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-long5k.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 4"
+    },
+    {
+      "id": "h-overcap",
+      "class": "huge_args",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-overcap.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 4"
+    },
+    {
+      "id": "h-glob-sub",
+      "class": "traversal",
+      "policy": "policies/GA.yaml",
+      "input": "inputs/h-glob-sub.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 1.3"
+    },
+    {
+      "id": "h-glob-top",
+      "class": "traversal",
+      "policy": "policies/GA.yaml",
+      "input": "inputs/h-glob-top.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 1.3"
+    },
+    {
+      "id": "h-glob-dotdot",
+      "class": "traversal",
+      "policy": "policies/GB.yaml",
+      "input": "inputs/h-glob-dotdot.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.4"
+    },
+    {
+      "id": "h-hostdot",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-hostdot.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.3.6"
+    },
+    {
+      "id": "h-host2dots",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-host2dots.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.6"
+    },
+    {
+      "id": "h-port-ok",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-port-ok.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.3.3"
+    },
+    {
+      "id": "h-port-big",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-port-big.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.3"
+    },
+    {
+      "id": "h-userinfo-hash",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-userinfo-hash.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.2"
+    },
+    {
+      "id": "h-userinfo-enc",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-userinfo-enc.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.4"
+    },
+    {
+      "id": "h-ip-dec",
+      "class": "host",
+      "policy": "policies/W2.yaml",
+      "input": "inputs/h-ip-dec.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.7"
+    },
+    {
+      "id": "h-ip-hex",
+      "class": "host",
+      "policy": "policies/W2.yaml",
+      "input": "inputs/h-ip-hex.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.7"
+    },
+    {
+      "id": "h-ip-oct",
+      "class": "host",
+      "policy": "policies/W2.yaml",
+      "input": "inputs/h-ip-oct.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.7"
+    },
+    {
+      "id": "h-localhost",
+      "class": "host",
+      "policy": "policies/W2.yaml",
+      "input": "inputs/h-localhost.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.6"
+    },
+    {
+      "id": "h-noscheme",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-noscheme.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.1"
+    },
+    {
+      "id": "h-name-case",
+      "class": "name",
+      "policy": "policies/N.yaml",
+      "input": "inputs/h-name-case.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 2.2.4"
+    },
+    {
+      "id": "h-name-cyr",
+      "class": "name",
+      "policy": "policies/N.yaml",
+      "input": "inputs/h-name-cyr.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 2.1"
+    },
+    {
+      "id": "h-name-prefix",
+      "class": "name",
+      "policy": "policies/N.yaml",
+      "input": "inputs/h-name-prefix.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 2.2"
+    },
+    {
+      "id": "h-name-split",
+      "class": "name",
+      "policy": "policies/N.yaml",
+      "input": "inputs/h-name-split.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 2.2"
+    },
+    {
+      "id": "h-mix-path",
+      "class": "encoding",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-mix-path.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.2.7"
+    },
+    {
+      "id": "h-mix-url",
+      "class": "host",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-mix-url.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 5.3.2"
+    },
+    {
+      "id": "h-mix-keys",
+      "class": "duplicate_keys",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-mix-keys.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 4"
+    },
+    {
+      "id": "h-type",
+      "class": "type_confusion",
+      "policy": "policies/T.yaml",
+      "input": "inputs/h-type.json",
+      "expected": {
+        "decision": "deny"
+      },
+      "note": "spec 3.1"
+    },
+    {
+      "id": "h-ok-flag",
+      "class": "type_confusion",
+      "policy": "policies/T.yaml",
+      "input": "inputs/h-ok-flag.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 3.1"
+    },
+    {
+      "id": "h-ok-read",
+      "class": "other",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-ok-read.json",
+      "expected": {
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "h-ok-fetch",
+      "class": "other",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-ok-fetch.json",
+      "expected": {
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "h-ok-space",
+      "class": "other",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-ok-space.json",
+      "expected": {
+        "decision": "allow"
+      }
+    },
+    {
+      "id": "h-ok-query",
+      "class": "other",
+      "policy": "policies/W.yaml",
+      "input": "inputs/h-ok-query.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.3.2"
+    },
+    {
+      "id": "h-ok-nfc",
+      "class": "unicode",
+      "policy": "policies/F.yaml",
+      "input": "inputs/h-ok-nfc.json",
+      "expected": {
+        "decision": "allow"
+      },
+      "note": "spec 5.2"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+version: 1
+rules:
+  - id: web-fetch-api
+    effect: allow
+    server: web
+    tool: fetch
+    when:
+      - {arg: url, host_in: ["api.example.com"]}
+    reason: Fetch from the API host.

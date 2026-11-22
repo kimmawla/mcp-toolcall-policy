@@ -1,0 +1,1 @@
+{"session_id": "h-s", "cwd": "/home/kim/project", "permission_mode": "default", "hook_event_name": "PreToolUse", "tool_name": "mcp__web__fetch", "tool_input": {"url": "http://0xA9FEA9FE/"}, "tool_use_id": "toolu_h", "mcp_server": {"name": "web", "source": "project"}}

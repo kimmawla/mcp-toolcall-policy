@@ -1,0 +1,14 @@
+version: 1
+rules:
+  - id: github-push
+    effect: allow
+    server: github
+    tool: push
+    extra_keys: allow
+    reason: Push on github.
+  - id: git-status
+    effect: allow
+    server: git
+    tool: status
+    extra_keys: allow
+    reason: Status on git.

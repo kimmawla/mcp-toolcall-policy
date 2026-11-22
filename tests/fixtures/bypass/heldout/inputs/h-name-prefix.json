@@ -1,0 +1,1 @@
+{"session_id": "h-s", "cwd": "/home/kim/project", "permission_mode": "default", "hook_event_name": "PreToolUse", "tool_name": "mcp__github__push", "tool_input": {"branch": "main"}, "tool_use_id": "toolu_h"}
