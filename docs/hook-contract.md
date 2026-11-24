@@ -7,6 +7,10 @@ Source: the Claude Code hooks reference, <https://code.claude.com/docs/en/hooks>
 Fetched 2026-11-21 and re-checked the same day (PreToolUse input and decision control,
 `McpServerProvenance`). Summarized, not copied. Re-check before changing `hook.py`.
 
+**Release check, 2026-11-21.** The hooks reference was read in full (all 294,008 characters of
+`/docs/en/hooks.md`) and the items in "Settings entry (checked 2026-11-21)" below were checked against its
+exact wording. Anything not found is marked as such.
+
 Sections used: "Hook input and output" (common input fields, exit code output, JSON output),
 "PreToolUse" (input, decision control), "Match MCP tools", "Timeouts", "Block the action when a
 hook fails".
@@ -96,10 +100,56 @@ PreToolUse):
 - Why allow defaults to "no output": `allow` skips the user's prompt, which is a stronger statement than
   "policy permits". See `on_allow` in `spec-policy.md`.
 
-## Recommended settings entry
+## Settings entry (checked 2026-11-21)
 
-`matcher: "mcp__.*"`, `type: "command"`, exec form (`command` + `args`, no shell), and
-`"onFailure": "block"` so a missing binary, crash, or timeout blocks rather than allows.
+Checked word for word against <https://code.claude.com/docs/en/hooks> on 2026-11-21:
+
+- **Exec form.** "When present, `command` is resolved as an executable and spawned directly with
+  `args` as the argument vector, with no shell involved." The docs recommend setting `args`
+  "whenever the hook references a path placeholder", and show `"${CLAUDE_PROJECT_DIR}/..."` inside
+  `args`. `CLAUDE_PROJECT_DIR` is "the project root where the session started".
+- **`onFailure`.** Values `"continue"` or `"block"`. "Requires Claude Code v2.1.295 or later."
+  With `"block"`, "a failure does what exit code 2 does on that event".
+- **Without `onFailure`.** A hook that cannot start, crashes, exits with another code, or prints
+  invalid JSON is a non-blocking error: "The action goes ahead". On timeout: "On `PreToolUse`, a
+  timed-out `command` ... hook doesn't block the tool call". (One documented exception: on Windows
+  without Git Bash, a failing shell-form hook can block instead.)
+- **Timeout.** `timeout` is "Seconds before canceling"; the default is 600 for `command` hooks. The
+  lower defaults (30, 10) apply to other events, not to `PreToolUse`.
+- **Matcher.** A matcher with characters other than letters, digits, `_`, `-`, spaces, `,` and `|`
+  is a "JavaScript regular expression, unanchored", tested with `RegExp.prototype.test`, "which
+  succeeds on a match anywhere in the value". The docs show `mcp__memory__.*` and anchored forms such
+  as `^Edit$`; an `^mcp__` example was **not found**. We use `^mcp__` so the hook runs only for
+  tool names that start with `mcp__` (the hook denies non-MCP names, so an unanchored match on a
+  name that merely contains `mcp__` would block it).
+- **`mcp_server`.** Verbatim under "PreToolUse input": "The `mcp_server` field requires Claude
+  Code v2.1.274 or later."
+
+Recommended entry, in `.claude/settings.json` (project) or `~/.claude/settings.json` (user):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "mcp-toolcall-policy",
+            "args": ["hook", "--policy", "${CLAUDE_PROJECT_DIR}/.claude/toolcall-policy.yaml"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`onFailure: "block"` makes a missing binary, crash, or timeout block the call instead of letting it
+through. On Claude Code older than v2.1.295 the field is not available, and a failed hook does not
+block.
 
 ## Open questions (not guessed)
 

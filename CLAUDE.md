@@ -18,8 +18,8 @@ policies from pasted text.
   never "safe". Docs and messages never say "safe", "malicious", or "verified".
 - No LLM calls and no network in the decision path. Rules are deterministic pure functions.
 - Never write raw tool arguments to the decision log. Log the canonical-JSON SHA-256 of `tool_input`.
-- stdout is reserved for the hook's JSON decision (and, later, JSON-RPC). No `print()`. Log to stderr.
-- MCP authoring tools (when added) take pasted text, never filesystem paths. At most 4 tools.
+- stdout is reserved for the hook's JSON decision (and, in the server package, JSON-RPC). No `print()`. Log to stderr.
+- MCP authoring tools take pasted text, never filesystem paths. At most 4 tools (3 today).
 
 ## Specs and workflow
 - `docs/` is the source of truth: `spec-policy.md`, `hook-contract.md`, `threat-model.md`. Update the
@@ -43,4 +43,14 @@ policies from pasted text.
 - No raw hidden characters and no token-shaped literals in any file. Build them in test code with
   `chr()` or concatenation. A guard test enforces the hidden-character rule.
 - Never run `git add` or `git commit`. I review diffs and commit myself.
-- No release workflow until v0.1 is implemented and reviewed.
+- v0.1 review is done (2026-11-21): in-sample 88/88, held-out first run 39/39, regression run
+  clean, spec gaps resolved. `.github/workflows/release.yml` exists; never tag or run it.
+
+## Packages
+- Two distributions, one version, released together (`docs/release-checklist.md`):
+  `mcp-toolcall-policy` (repo root: engine, hook, CLI; PyYAML only, no server module) and
+  `mcp-toolcall-policy-mcp` (`server/`, a uv workspace member: the authoring MCP server; pins the
+  engine exactly and fastmcp exactly).
+- The engine never depends on fastmcp or the server, and has no extras. fastmcp may appear only in
+  the root dev group. `tests/test_import_isolation.py` enforces this.
+- `server.json` and the `mcp-name` marker belong to the server package only.

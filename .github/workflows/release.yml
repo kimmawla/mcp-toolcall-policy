@@ -1,0 +1,145 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Two distributions, one version (docs/release-checklist.md):
+#   1. mcp-toolcall-policy      (engine + hook, repo root)  -> PyPI
+#   2. mcp-toolcall-policy-mcp  (authoring server, server/) -> PyPI, once the engine is installable
+#   3. server/server.json                                    -> MCP Registry (server only)
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
+      - run: uv python install 3.12
+
+      - name: Tag, both pyproject files, the engine pin and server.json must agree
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          ENG=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          SRV=$(python3 -c "import tomllib;print(tomllib.load(open('server/pyproject.toml','rb'))['project']['version'])")
+          PIN=$(python3 -c "import tomllib;d=tomllib.load(open('server/pyproject.toml','rb'))['project']['dependencies'];print([x.split('==')[1] for x in d if x.startswith('mcp-toolcall-policy==')][0])")
+          SJ=$(jq -r .version server/server.json)
+          SJPKG=$(jq -r '.packages[0].version' server/server.json)
+          echo "tag=$TAG engine=$ENG server=$SRV pin=$PIN server.json=$SJ server.json pkg=$SJPKG"
+          [ "$TAG" = "$ENG" ] && [ "$ENG" = "$SRV" ] && [ "$SRV" = "$PIN" ] && [ "$PIN" = "$SJ" ] && [ "$SJ" = "$SJPKG" ]
+
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy
+      # Includes tests/test_release_metadata.py, which also checks the tag on a tag push.
+      - run: uv run pytest -q
+      - run: uv run python scripts/eval_bypass.py --split insample
+      - run: uv build --all-packages
+
+      - name: Split dist and check wheel contents
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          mkdir dist-engine dist-server
+          mv "dist/mcp_toolcall_policy-${V}-py3-none-any.whl" "dist/mcp_toolcall_policy-${V}.tar.gz" dist-engine/
+          mv "dist/mcp_toolcall_policy_mcp-${V}-py3-none-any.whl" "dist/mcp_toolcall_policy_mcp-${V}.tar.gz" dist-server/
+          [ -z "$(ls -A dist)" ]
+          for w in dist-engine/*.whl dist-server/*.whl; do
+            python3 -c "import sys,zipfile;n=zipfile.ZipFile(sys.argv[1]).namelist();bad=[x for x in n if x.startswith(('tests/','server/')) or '/fixtures/' in x or x.startswith('scripts/')];sys.exit(1 if bad else 0)" "$w"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-engine
+          path: dist-engine/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-server
+          path: dist-server/
+
+  publish-engine:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi          # approval gate + matches the PyPI trusted publisher
+    permissions:
+      id-token: write          # OIDC to PyPI, and signing the attestations
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-engine
+          path: dist/
+      - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
+      # PEP 740 attestations: uv publish uploads any dist/*.publish.attestation it finds.
+      - uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
+      - run: uv publish --trusted-publishing always
+
+  publish-server:
+    needs: publish-engine
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
+      - run: uv python install 3.12
+
+      # The server pins the engine exactly; do not publish it until that engine installs.
+      - name: Wait until the engine version is installable from PyPI
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          uv venv --python 3.12 /tmp/probe
+          for i in $(seq 1 40); do
+            if uv pip install --python /tmp/probe --no-cache --refresh \
+                 --index-url https://pypi.org/simple "mcp-toolcall-policy==${V}"; then
+              /tmp/probe/bin/mcp-toolcall-policy --version && exit 0
+            fi
+            sleep 15
+          done
+          echo "mcp-toolcall-policy ${V} never became installable"; exit 1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-server
+          path: dist/
+      - uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
+      - run: uv publish --trusted-publishing always
+
+  publish-registry:
+    needs: publish-server
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write          # OIDC to the MCP Registry
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wait for the server version to appear on PyPI
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 20); do
+            curl -fsS "https://pypi.org/pypi/mcp-toolcall-policy-mcp/$V/json" >/dev/null && exit 0
+            sleep 15
+          done
+          echo "PyPI never showed mcp-toolcall-policy-mcp $V"; exit 1
+
+      # Pinned release, verified against its published SHA-256 (registry_<version>_checksums.txt).
+      # ubuntu-latest is x86_64; bump the version and checksum together.
+      - name: Install mcp-publisher
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.7
+          MCP_PUBLISHER_SHA256: 00b21004149a4ce66f0782508ae4a2bce67d1bea395a8da0bd8028159fb59579
+        run: |
+          curl -fsSL -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  mcp-publisher.tar.gz" | sha256sum --check --strict
+          tar xzf mcp-publisher.tar.gz mcp-publisher
+
+      # Registry entry for the authoring server only; the engine has no server.json.
+      - run: ./mcp-publisher login github-oidc
+      - run: ../mcp-publisher publish
+        working-directory: server

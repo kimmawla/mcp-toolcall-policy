@@ -61,4 +61,28 @@ def test_base_dependencies_are_pyyaml_only():
     meta = tomllib.loads((ROOT / "pyproject.toml").read_text())
     deps = meta["project"]["dependencies"]
     assert [d.split(">")[0].split("=")[0].strip().lower() for d in deps] == ["pyyaml"]
+    # No extras: the authoring server is a separate distribution (server/).
+    assert "optional-dependencies" not in meta["project"]
     assert "fastmcp" not in json.dumps(meta["project"]).lower()
+    # fastmcp may appear only in the dev group, never in what the engine package ships.
+    outside_dev = {k: v for k, v in meta.items() if k != "dependency-groups"}
+    outside_dev["dependency-groups"] = {
+        k: v for k, v in meta.get("dependency-groups", {}).items() if k != "dev"
+    }
+    assert "fastmcp" not in json.dumps(outside_dev).lower()
+
+
+def test_engine_package_has_no_server_module():
+    pkg = ROOT / "src" / "mcp_toolcall_policy"
+    assert not (pkg / "server.py").exists()
+    for py in pkg.rglob("*.py"):
+        assert "fastmcp" not in py.read_text(), py.name
+
+
+def test_installed_engine_metadata_has_no_fastmcp():
+    from importlib import metadata
+
+    requires = metadata.distribution("mcp-toolcall-policy").requires or []
+    assert [r.split(">")[0].split("=")[0].strip().lower() for r in requires] == [
+        "pyyaml"
+    ]

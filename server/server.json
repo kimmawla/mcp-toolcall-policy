@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kimmawla/mcp-toolcall-policy-mcp",
+  "description": "Authors and tests mcp-toolcall-policy policies from pasted text. Enforces nothing; the hook does.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/kimmawla/mcp-toolcall-policy",
+    "source": "github",
+    "subfolder": "server"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-toolcall-policy-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

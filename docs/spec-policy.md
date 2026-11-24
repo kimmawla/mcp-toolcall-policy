@@ -394,7 +394,11 @@ rule id that no scenario reported.
 - No nested-argument predicates, Windows paths, IDN hosts, or URL path matching; each fails closed
   (section 4.1).
 - Calls are resolved only via `mcp_server.name` or policy-declared server names (section 2.2). Claude
-  Code versions before v2.1.274 do not send `mcp_server`; then only declared servers resolve.
+  Code versions before v2.1.274 do not send `mcp_server` ("The `mcp_server` field requires Claude Code
+  v2.1.274 or later", hooks reference, checked 2026-11-21); then only declared servers resolve.
+- Enforcement depends on the host. If the hook fails to start, crashes, or times out, Claude Code's
+  behavior governs: without `"onFailure": "block"` (Claude Code v2.1.295+) the call goes ahead.
+  See `hook-contract.md`.
 - Decision log locking uses `fcntl.flock` and is POSIX-only.
 - Symlinks are not resolved (lexical paths only).
 - Path matching is case-sensitive and lexical. On a case-insensitive filesystem (the macOS

@@ -59,6 +59,25 @@ permitted arguments.
   on `mcp_server.source`, which v0.1 does not match on: the docs call its value set open, so there is
   no stable set to match against. `source` is logged only.
 
+## Enforcement depends on the host
+
+The engine decides; Claude Code enforces. The hook is the only enforcement point, and Claude Code's
+own behavior governs what happens when the hook does not produce a decision:
+
+- If the hook fails to start (missing binary, wrong path), crashes, exits with a code other than 0
+  or 2, prints invalid JSON, or times out, the hooks reference (checked 2026-11-21) calls it a
+  non-blocking error and "the action goes ahead", unless the hook entry sets `"onFailure": "block"`
+  (Claude Code v2.1.295 or later). With `"block"`, a failure does what exit code 2 does: the call is
+  blocked.
+- On Claude Code versions without `onFailure`, a failed hook does not block.
+- The matcher decides which calls reach the hook at all. The recommended matcher is `^mcp__`; a
+  narrower matcher leaves other MCP tools undecided.
+- The authoring MCP server (`mcp-toolcall-policy-mcp`) never enforces anything. It only reports what
+  the engine would decide for pasted text.
+
+Recommendation (README quick start): always set `"onFailure": "block"`, and keep the policy file and
+the `mcp-toolcall-policy` executable where the hook command expects them.
+
 ## Log tampering
 
 The hash chain detects edits, insertions, deletions in the middle, and reordering. It does **not**
@@ -85,4 +104,4 @@ are written as-is, so a key name itself can carry data.
 - IDN hosts, URL path matching, Windows path semantics (each denies; `spec-policy.md` 4.1).
 - Matching on `mcp_server.source`.
 - Protecting the policy file or log from a local attacker with the user's privileges.
-- Detecting malicious intent. The engine matches rules; it does not judge.
+- Judging intent. The engine matches rules; it does not judge.

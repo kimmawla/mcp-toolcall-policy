@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 
-# Stub: mirrors mcp-supply-audit's CI. No release workflow until v0.1 is implemented and reviewed.
+# Mirrors mcp-supply-audit's CI. Covers both workspace packages (engine and server/).
 jobs:
   test:
     runs-on: ubuntu-latest
