@@ -64,6 +64,7 @@ jobs:
           mkdir dist-engine dist-server
           mv "dist/mcp_toolcall_policy-${V}-py3-none-any.whl" "dist/mcp_toolcall_policy-${V}.tar.gz" dist-engine/
           mv "dist/mcp_toolcall_policy_mcp-${V}-py3-none-any.whl" "dist/mcp_toolcall_policy_mcp-${V}.tar.gz" dist-server/
+          rm -f dist/.gitignore  # uv build writes dist/.gitignore; anything else left in dist fails below
           [ -z "$(ls -A dist)" ]
           for w in dist-engine/*.whl dist-server/*.whl; do
             python3 -c "import sys,zipfile;n=zipfile.ZipFile(sys.argv[1]).namelist();bad=[x for x in n if x.startswith(('tests/','server/')) or '/fixtures/' in x or x.startswith('scripts/')];sys.exit(1 if bad else 0)" "$w"
