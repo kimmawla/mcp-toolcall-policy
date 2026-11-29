@@ -15,7 +15,7 @@ The workflow is `.github/workflows/release.yml`, triggered by a `v*` tag.
    - Runs ruff, mypy, pytest and the in-sample eval.
    - Builds both packages and checks that no wheel contains tests, fixtures or scripts.
 2. `publish-engine` (environment `pypi`): attests and publishes the engine.
-3. `publish-server` (environment `pypi`):
+3. `publish-server` (environment `pypi-server`):
    - Waits until `mcp-toolcall-policy==<version>` installs from PyPI and `--version` runs.
    - Then attests and publishes the server.
 4. `publish-registry`:
@@ -25,16 +25,20 @@ The workflow is `.github/workflows/release.yml`, triggered by a `v*` tag.
 
 ## One-time setup (before the first tag)
 
-- **Both PyPI projects need a pending trusted publisher** with the same settings:
-  - owner `kimmawla`, repository `mcp-toolcall-policy`
-  - workflow `release.yml`
-  - environment `pypi`
+- **Each PyPI project needs its own pending trusted publisher.** PyPI rejects a second pending
+  publisher with the same owner, repository, workflow, and environment, so the two use different
+  environments:
 
-  Create one pending publisher for `mcp-toolcall-policy` and one for `mcp-toolcall-policy-mcp`.
+  | PyPI project | Repository | Workflow | Environment |
+  |---|---|---|---|
+  | `mcp-toolcall-policy` (engine) | `kimmawla/mcp-toolcall-policy` | `release.yml` | `pypi` |
+  | `mcp-toolcall-policy-mcp` (server) | `kimmawla/mcp-toolcall-policy` | `release.yml` | `pypi-server` |
+
   If either is missing, its publish job fails, and the server is never published without the
   engine.
-- **Create the GitHub environment `pypi`** in the repository settings. Add required reviewers if
-  you want an approval gate. Both publish jobs use it.
+- **Create the GitHub environments `pypi` and `pypi-server`** in the repository settings.
+  `publish-engine` uses `pypi` and `publish-server` uses `pypi-server`. Add required reviewers to
+  both if you want an approval gate.
 - **Registry namespace:** `io.github.kimmawla/*` is authorized through GitHub OIDC from this
   repository. No secret is needed.
 
@@ -49,8 +53,8 @@ The workflow is `.github/workflows/release.yml`, triggered by a `v*` tag.
    `uv run mypy`, and `uv run python scripts/eval_bypass.py --split insample`.
 4. Run `uv build --all-packages` and inspect `dist/`: four files, and no `tests/` or fixtures in
    either wheel.
-5. Commit, tag `v<version>`, and push the tag. Approve the `pypi` environment when asked, once for
-   each publish job.
+5. Commit, tag `v<version>`, and push the tag. Approve the `pypi` environment (engine) and then
+   the `pypi-server` environment (server) when asked.
 6. Afterwards, check three things:
    - `uvx mcp-toolcall-policy@<version> --version`
    - `uvx mcp-toolcall-policy-mcp@<version>` starts and lists three tools

@@ -13,10 +13,12 @@ import json
 import os
 import re
 import tomllib
+from datetime import date
 from importlib import metadata
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER_DIR = ROOT / "server"
@@ -130,6 +132,69 @@ def test_license_files_identical():
     assert (SERVER_DIR / "LICENSE").read_text(encoding="utf-8") == engine
 
 
-def test_changelog_has_undated_entry_for_this_version():
-    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert re.search(rf"^## {re.escape(ENGINE['version'])}$", text, re.MULTILINE)
+def _changelog_entry(text: str, version: str) -> tuple[bool, date | None]:
+    """(heading found, its date). The heading is `## <version>` or `## <version> - YYYY-MM-DD`
+    (docs/release-checklist.md dates it before release); the date must be a real date."""
+    match = re.search(
+        rf"^## {re.escape(version)}(?: - (\d{{4}}-\d{{2}}-\d{{2}}))?$",
+        text,
+        re.MULTILINE,
+    )
+    if match is None:
+        return False, None
+    if match.group(1) is None:
+        return True, None
+    try:
+        return True, date.fromisoformat(match.group(1))
+    except ValueError:
+        return False, None
+
+
+def _changelog_text() -> str:
+    return (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("heading", "found", "dated"),
+    [
+        ("## 1.2.3", True, False),
+        ("## 1.2.3 - 2026-11-28", True, True),
+        ("## 1.2.3 - tomorrow", False, False),
+        ("## 1.2.3 - 2026-13-01", False, False),
+        ("## 1.2.3 - 2026-11-28 (yanked)", False, False),
+        ("## 1.2.3-2026-11-28", False, False),
+        ("## 1.2.30", False, False),
+    ],
+)
+def test_changelog_heading_format(heading, found, dated):
+    ok, when = _changelog_entry(f"# Changelog\n\n{heading}\n\n- item\n", "1.2.3")
+    assert ok is found
+    assert (when is not None) is dated
+
+
+def test_changelog_has_entry_for_this_version():
+    found, _ = _changelog_entry(_changelog_text(), ENGINE["version"])
+    assert found, f"CHANGELOG.md has no valid '## {ENGINE['version']}' heading"
+
+
+@pytest.mark.skipif(os.environ.get("GITHUB_REF_TYPE") != "tag", reason="not a tag push")
+def test_changelog_entry_is_dated_on_tag_push():
+    found, when = _changelog_entry(_changelog_text(), ENGINE["version"])
+    assert found and when is not None, (
+        f"date the '## {ENGINE['version']}' heading in CHANGELOG.md before tagging"
+    )
+
+
+# PyPI allows only one pending trusted publisher per (owner, repo, workflow, environment), so each
+# distribution publishes from its own environment (docs/release-checklist.md).
+PUBLISH_ENVIRONMENTS = {"publish-engine": "pypi", "publish-server": "pypi-server"}
+
+
+def test_each_pypi_publish_job_has_its_own_environment():
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8"
+    )
+    jobs = yaml.safe_load(workflow)["jobs"]
+    for job, environment in PUBLISH_ENVIRONMENTS.items():
+        assert jobs[job]["environment"] == environment, job
+    assert len(set(PUBLISH_ENVIRONMENTS.values())) == len(PUBLISH_ENVIRONMENTS)

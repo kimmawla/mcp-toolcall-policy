@@ -101,7 +101,7 @@ jobs:
     needs: publish-engine
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    environment: pypi
+    environment: pypi-server
     permissions:
       id-token: write  # PyPI trusted publishing via OIDC, and signing the PEP 740 attestations.
     steps:
