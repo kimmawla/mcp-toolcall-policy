@@ -34,8 +34,10 @@ policies from pasted text.
 ## Evaluation
 - The bypass corpus lives in `tests/fixtures/bypass/{insample,heldout}/`, described by
   `tests/fixtures/bypass/MANIFEST.schema.json`.
-- Held-out cases are written by the maintainer only. Claude never writes, reads, or summarizes
-  held-out case contents, and never tunes canonicalization or rules against them.
+- Held-out case EXPECTATIONS are authored outside the engine session, from the spec, and are frozen
+  (`FROZEN.sha256`) and committed before any run. Claude Code may transcribe them mechanically into
+  fixture files, but may not author or change them, and never tunes canonicalization or rules
+  against them.
 - Evaluation output is counts only (cases, decided as expected, not). No per-case dumps in shared output.
 
 ## Repo hygiene

@@ -23,10 +23,13 @@ hook fails".
 - Exit 2 is a blocking error for PreToolUse. If stdout also holds a valid JSON decision, its reason is
   used; otherwise stderr is the reason. With exit 2 the call stays blocked even if the JSON says allow.
 - Any other exit code, a crash, a timeout, or invalid JSON is a **non-blocking error**: the call goes
-  ahead through the normal permission flow. Setting `"onFailure": "block"` on the hook entry
-  (Claude Code v2.1.295+) makes those failures block instead.
-- Default timeout for a `command` hook on PreToolUse is 600 s. A timed-out hook does not block unless
-  `onFailure` is `"block"`.
+  ahead through the normal permission flow. Setting `"onFailure": "block"` on the hook entry makes
+  those failures block instead. The reference gives v2.1.295 as the minimum Claude Code version for
+  the field (reported, not verified). Of these failure modes, only "hook cannot start" has been
+  observed (2026-11-28, `smoke-test.md`); crash, timeout, and invalid-JSON behavior is documented,
+  not verified by us.
+- Default timeout for a `command` hook on PreToolUse is 600 s. Per the reference, a timed-out hook
+  does not block unless `onFailure` is `"block"` (documented, not verified).
 
 ## Input (stdin) for an MCP tool call
 
@@ -149,9 +152,10 @@ settings and an in-project policy can be edited by the agent; see README "Harden
 }
 ```
 
-`onFailure: "block"` makes a missing binary, crash, or timeout block the call instead of letting it
-through. On Claude Code older than v2.1.295 the field is not available, and a failed hook does not
-block.
+`onFailure: "block"` makes a hook that cannot start block the call instead of letting it through
+(observed 2026-11-28, `smoke-test.md`). Per the hooks reference it does the same for a crash or
+timeout (documented, not verified by us). The reference says the field requires v2.1.295 or later
+(reported, not verified); on older versions a failed hook does not block.
 
 ## Observed behavior (smoke test, 2026-11-27)
 

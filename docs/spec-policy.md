@@ -396,9 +396,17 @@ rule id that no scenario reported.
 - Calls are resolved only via `mcp_server.name` or policy-declared server names (section 2.2). Claude
   Code versions before v2.1.274 do not send `mcp_server` ("The `mcp_server` field requires Claude Code
   v2.1.274 or later", hooks reference, checked 2026-11-21); then only declared servers resolve.
-- Enforcement depends on the host. If the hook fails to start, crashes, or times out, Claude Code's
-  behavior governs: without `"onFailure": "block"` (Claude Code v2.1.295+) the call goes ahead.
-  See `hook-contract.md`.
+- Enforcement depends on the host. Observed (2026-11-28, `smoke-test.md`): when the hook fails to
+  start, the call goes ahead without `"onFailure": "block"` and is blocked with it. Crashes and
+  timeouts are covered by the hooks reference, which documents the same `onFailure` behavior for
+  them; that is documented, not verified here. The reference gives v2.1.295 as the minimum Claude
+  Code version for `onFailure` (reported, not verified). See `hook-contract.md`.
+- Only MCP tool calls are decided. Built-in tools (Bash, Edit, Write, ...) do not reach a `^mcp__`
+  hook, so the agent can use them to change the policy file, the log, or the hook settings. The
+  engine cannot prevent this; see `threat-model.md`, "Agent tampering with policy and hook
+  configuration", and README "Hardening".
+- `deny` reasons are shown to the model (documented) and to the user as a "hook error" (observed
+  2026-11-27). They name the rule that fired.
 - Decision log locking uses `fcntl.flock` and is POSIX-only.
 - Symlinks are not resolved (lexical paths only).
 - Path matching is case-sensitive and lexical. On a case-insensitive filesystem (the macOS

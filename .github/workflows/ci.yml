@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same ref supersedes the running CI.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 # Mirrors mcp-supply-audit's CI. Covers both workspace packages (engine and server/).
 jobs:
   test:

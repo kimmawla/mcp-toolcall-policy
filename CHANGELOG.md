@@ -23,7 +23,7 @@ First release. Two distributions, same version:
   hook command that could not start blocked the call with `"block"` and let it run with no
   `onFailure`. The README quick start shows how to check this; see `docs/smoke-test.md`. The
   minimum Claude Code version for `onFailure` (v2.1.295) is reported by the hooks reference, not
-  verified.
+  verified. Crash and timeout behavior is documented in the hooks reference, not verified.
 - Documented limitations: path matching is case-sensitive (case-insensitive filesystems),
   `host_in` ignores ports, and enforcement depends on the host running the hook.
 - Bypass corpus: 88 in-sample cases and `scripts/eval_bypass.py` (counts only). The held-out set

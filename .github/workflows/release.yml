@@ -2,9 +2,17 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Manual dry run: build, test and upload dist artifacts only. Every publishing job and step
+  # below is guarded by a tag-push condition, so nothing is published from a dispatch.
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# One release run per ref. A publish run must never be cancelled mid-flight.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 # Two distributions, one version (docs/release-checklist.md):
 #   1. mcp-toolcall-policy      (engine + hook, repo root)  -> PyPI
@@ -20,16 +28,26 @@ jobs:
       - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
       - run: uv python install 3.12
 
-      - name: Tag, both pyproject files, the engine pin and server.json must agree
+      - name: Tag (on tag pushes), both pyproject files, the engine pin and server.json must agree
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
           ENG=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
           SRV=$(python3 -c "import tomllib;print(tomllib.load(open('server/pyproject.toml','rb'))['project']['version'])")
           PIN=$(python3 -c "import tomllib;d=tomllib.load(open('server/pyproject.toml','rb'))['project']['dependencies'];print([x.split('==')[1] for x in d if x.startswith('mcp-toolcall-policy==')][0])")
           SJ=$(jq -r .version server/server.json)
           SJPKG=$(jq -r '.packages[0].version' server/server.json)
-          echo "tag=$TAG engine=$ENG server=$SRV pin=$PIN server.json=$SJ server.json pkg=$SJPKG"
-          [ "$TAG" = "$ENG" ] && [ "$ENG" = "$SRV" ] && [ "$SRV" = "$PIN" ] && [ "$PIN" = "$SJ" ] && [ "$SJ" = "$SJPKG" ]
+          echo "engine=$ENG server=$SRV pin=$PIN server.json=$SJ server.json pkg=$SJPKG"
+          # Each comparison exits explicitly: under bash -e a failing test inside an && list does
+          # not stop the script (tests/test_release_version_step.py).
+          mismatch() { echo "version mismatch: $1"; exit 1; }
+          [ "$ENG" = "$SRV" ] || mismatch "engine=$ENG server=$SRV"
+          [ "$SRV" = "$PIN" ] || mismatch "server=$SRV engine pin=$PIN"
+          [ "$PIN" = "$SJ" ] || mismatch "engine pin=$PIN server.json=$SJ"
+          [ "$SJ" = "$SJPKG" ] || mismatch "server.json=$SJ server.json pkg=$SJPKG"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME#v}"; echo "tag=$TAG"
+            [ "$TAG" = "$ENG" ] || mismatch "tag=$TAG engine=$ENG"
+          fi
+          echo "VERSION=$ENG" >> "$GITHUB_ENV"
 
       - run: uv sync --locked
       - run: uv run ruff check
@@ -42,7 +60,7 @@ jobs:
 
       - name: Split dist and check wheel contents
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          V="${VERSION}"
           mkdir dist-engine dist-server
           mv "dist/mcp_toolcall_policy-${V}-py3-none-any.whl" "dist/mcp_toolcall_policy-${V}.tar.gz" dist-engine/
           mv "dist/mcp_toolcall_policy_mcp-${V}-py3-none-any.whl" "dist/mcp_toolcall_policy_mcp-${V}.tar.gz" dist-server/
@@ -62,10 +80,11 @@ jobs:
 
   publish-engine:
     needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: pypi          # approval gate + matches the PyPI trusted publisher
     permissions:
-      id-token: write          # OIDC to PyPI, and signing the attestations
+      id-token: write  # PyPI trusted publishing via OIDC, and signing the PEP 740 attestations.
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -74,14 +93,16 @@ jobs:
       - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
       # PEP 740 attestations: uv publish uploads any dist/*.publish.attestation it finds.
       - uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
-      - run: uv publish --trusted-publishing always
+      - if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: uv publish --trusted-publishing always
 
   publish-server:
     needs: publish-engine
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      id-token: write
+      id-token: write  # PyPI trusted publishing via OIDC, and signing the PEP 740 attestations.
     steps:
       - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
       - run: uv python install 3.12
@@ -91,7 +112,7 @@ jobs:
         run: |
           V="${GITHUB_REF_NAME#v}"
           uv venv --python 3.12 /tmp/probe
-          for i in $(seq 1 40); do
+          for _ in $(seq 1 40); do
             if uv pip install --python /tmp/probe --no-cache --refresh \
                  --index-url https://pypi.org/simple "mcp-toolcall-policy==${V}"; then
               /tmp/probe/bin/mcp-toolcall-policy --version && exit 0
@@ -105,13 +126,15 @@ jobs:
           name: dist-server
           path: dist/
       - uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
-      - run: uv publish --trusted-publishing always
+      - if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: uv publish --trusted-publishing always
 
   publish-registry:
     needs: publish-server
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
-      id-token: write          # OIDC to the MCP Registry
+      id-token: write  # MCP Registry login via OIDC (mcp-publisher login github-oidc).
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,7 +144,7 @@ jobs:
       - name: Wait for the server version to appear on PyPI
         run: |
           V="${GITHUB_REF_NAME#v}"
-          for i in $(seq 1 20); do
+          for _ in $(seq 1 20); do
             curl -fsS "https://pypi.org/pypi/mcp-toolcall-policy-mcp/$V/json" >/dev/null && exit 0
             sleep 15
           done
@@ -140,6 +163,8 @@ jobs:
           tar xzf mcp-publisher.tar.gz mcp-publisher
 
       # Registry entry for the authoring server only; the engine has no server.json.
-      - run: ./mcp-publisher login github-oidc
-      - run: ../mcp-publisher publish
+      - if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: ./mcp-publisher login github-oidc
+      - if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: ../mcp-publisher publish
         working-directory: server

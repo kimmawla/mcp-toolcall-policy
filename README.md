@@ -253,8 +253,10 @@ Only `hook` writes to stdout. Every other command reports on stderr.
 
 These match [spec section 9](docs/spec-policy.md#9-limitations-v01).
 
-- **Enforcement depends on the host.** If the hook fails to start, crashes, or times out, Claude
-  Code's behavior governs. Without `"onFailure": "block"` (v2.1.295+) the call may be allowed.
+- **Enforcement depends on the host.** If the hook fails to start, Claude Code's behavior governs:
+  without `"onFailure": "block"` the call ran (observed 2026-11-28, `docs/smoke-test.md`). Per the
+  hooks reference, a crash or timeout behaves the same (documented, not verified). The minimum
+  version for `onFailure`, v2.1.295, is reported, not verified.
   A matcher that doesn't cover a tool means no decision for that tool.
 - **Built-in tools are not covered.** `^mcp__` doesn't match Bash, Edit, Write, or other built-in
   tools, so the agent can use them to edit the policy, log, or settings (see Hardening).

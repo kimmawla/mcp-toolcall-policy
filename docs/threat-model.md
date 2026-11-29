@@ -37,7 +37,7 @@ permitted arguments.
 | Nested values | `{"path": {"value": "/bad"}}` | An object or array under a conditioned key is `type_mismatch` (deny) | n/a |
 | Type confusion | `path: ["/ok", "/bad"]`, `true` vs `1`, `"1"` vs `1` | Strict per-operator types; mismatch fails closed | Servers that coerce types |
 | Duplicate JSON keys | `{"path":"/ok","path":"/bad"}` parsed differently by us and the server; NFC/NFD twins | Rejected at any depth, including keys equal after NFC | n/a |
-| Huge or deep args | 100 MB string, 10,000-deep nesting | Byte cap before parsing; depth pre-scan before parsing; key-count, string-length, and key-length caps | Hook timeout: Claude Code lets the call through on timeout unless `onFailure: "block"` |
+| Huge or deep args | 100 MB string, 10,000-deep nesting | Byte cap before parsing; depth pre-scan before parsing; key-count, string-length, and key-length caps | Hook timeout: per the hooks reference (documented, not verified), Claude Code lets the call through on timeout unless `onFailure: "block"` |
 | Host tricks | `ok.test@evil.test`, `evil.test\@ok.test`, `0x7f.1`, trailing dot, `%2e`, `xn--` | userinfo/backslash/non-canonical IPv4 rejected; percent-decode once; trailing dot stripped; non-ASCII and punycode rejected; IPv4-embedded IPv6 (`::ffff:0:0/96`, `::/96`, `64:ff9b::/96`, `2002::/16`) rejected | DNS rebinding; redirects; ports are not restricted by `host_in` |
 | Windows paths | `C:\x`, `C:/x`, `\\h\s`, `//h/s` | Backslash, relative, and `//` prefix rejected (deny) | n/a |
 | URL paths | `https://ok.test/api/../admin` against a URL glob | `glob` values containing `://` are rejected by `validate`; `host_in` matches the host only | Policies cannot restrict URL paths in v0.1 |
@@ -54,8 +54,9 @@ permitted arguments.
   It also warns about shadowed and unreachable rules.
 - `extra_keys: allow` reopens the extra-keys class for that rule.
 - `on_allow: grant` skips the user's permission prompt for every allowed call.
-- **Hook not running is fail-open.** A wrong path, a crash, or a timeout lets the call through unless the
-  hook entry sets `"onFailure": "block"`. A matcher that does not cover a tool (for example plugin
+- **Hook not running is fail-open.** A hook that cannot start (for example a wrong path) let the call
+  through unless the hook entry set `"onFailure": "block"` (observed 2026-11-28, `smoke-test.md`).
+  Per the hooks reference, a crash or a timeout behaves the same (documented, not verified). A matcher that does not cover a tool (for example plugin
   tools under `mcp__plugin_...`) means no decision at all.
 - Rules that match on server name trust a name the server or config chose; the docs say to base trust
   on `mcp_server.source`, which v0.1 does not match on: the docs call its value set open, so there is
@@ -68,10 +69,12 @@ own behavior governs what happens when the hook does not produce a decision:
 
 - If the hook fails to start (missing binary, wrong path), crashes, exits with a code other than 0
   or 2, prints invalid JSON, or times out, the hooks reference (checked 2026-11-21) calls it a
-  non-blocking error and "the action goes ahead", unless the hook entry sets `"onFailure": "block"`
-  (Claude Code v2.1.295 or later). With `"block"`, a failure does what exit code 2 does: the call is
-  blocked.
-- On Claude Code versions without `onFailure`, a failed hook does not block.
+  non-blocking error and "the action goes ahead", unless the hook entry sets `"onFailure": "block"`.
+  With `"block"`, a failure does what exit code 2 does: the call is blocked. Only the fails-to-start
+  case was observed (2026-11-28, `smoke-test.md`); the other failure modes are documented, not
+  verified by us.
+- The reference gives v2.1.295 as the minimum version for `onFailure` (reported, not verified). On
+  versions without it, per the reference, a failed hook does not block.
 - The matcher decides which calls reach the hook at all. The recommended matcher is `^mcp__`; a
   narrower matcher leaves other MCP tools undecided.
 - The authoring MCP server (`mcp-toolcall-policy-mcp`) never enforces anything. It only reports what

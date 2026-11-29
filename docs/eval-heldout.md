@@ -2,8 +2,10 @@
 
 ## Method
 
-- **Expectations.** The maintainer reports that each case's expected decision was derived from
-  `docs/spec-policy.md` by a party other than the engine author.
+- **Expectations.** Each case's expected decision was derived from the text of
+  `docs/spec-policy.md` by Claude in a separate chat session (not the session that wrote the
+  engine), and reviewed by the maintainer. Claude Code then transcribed them mechanically into the
+  fixture files without changing them. The spec and the engine share an author.
 - **Frozen before the run.** The corpus (`tests/fixtures/bypass/heldout/`: 7 policies, 39 inputs,
   `MANIFEST.json`) was committed in `2ed47a6` and hashed into `FROZEN.sha256` (48 files) before the
   run. All 48 hashes matched before and after the run, and the folder had no uncommitted changes.
