@@ -19,6 +19,11 @@ First release. Two distributions, same version:
 - Hosts: IPv6 addresses that embed an IPv4 address (`::ffff:0:0/96`, `::/96`, `64:ff9b::/96`,
   `2002::/16`) fail closed with `canon_error` (`ipv4_embedded_ipv6`) and are not accepted as
   policy hosts. This includes `::1` and `::`. Other IPv6 addresses are unchanged.
+- Fail-closed requires `"onFailure": "block"` on the hook entry. In a smoke test (2026-11-28), a
+  hook command that could not start blocked the call with `"block"` and let it run with no
+  `onFailure`. The README quick start shows how to check this; see `docs/smoke-test.md`. The
+  minimum Claude Code version for `onFailure` (v2.1.295) is reported by the hooks reference, not
+  verified.
 - Documented limitations: path matching is case-sensitive (case-insensitive filesystems),
   `host_in` ignores ports, and enforcement depends on the host running the hook.
 - Bypass corpus: 88 in-sample cases and `scripts/eval_bypass.py` (counts only). The held-out set

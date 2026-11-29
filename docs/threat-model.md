@@ -20,7 +20,9 @@ permitted arguments.
 
 - **Model-produced arguments** steered by prompt injection from tool output, files, or web content.
 - **A hostile or confused MCP server** whose tool names and schemas are chosen to slip past rules.
-- **Local tampering** with the policy file or decision log by a process running as the user.
+- **Local tampering** with the policy file or decision log by a process running as the user. This
+  includes the agent itself, through built-in tools the hook does not see (see "Agent tampering with
+  policy and hook configuration").
 
 ## Bypass classes and mitigations
 
@@ -78,6 +80,79 @@ own behavior governs what happens when the hook does not produce a decision:
 Recommendation (README quick start): always set `"onFailure": "block"`, and keep the policy file and
 the `mcp-toolcall-policy` executable where the hook command expects them.
 
+## Hook fails to start
+
+Observed in the smoke test (2026-11-28; results and environment in `smoke-test.md`).
+
+- **Threat:** the hook command cannot start (for example, the executable is not on `PATH`). With no
+  `onFailure` on the hook entry, Claude Code showed "Executable not found in $PATH" and the tool call
+  **ran**. Nothing was enforced for that call, and no decision-log record was written.
+- **Mitigation:** set `"onFailure": "block"` on the hook entry. In the same test, the call was then
+  blocked, shown as `hook error: failed; blocking because onFailure is "block"`. The README quick
+  start includes the field and a one-step check (point `command` at a nonexistent name and confirm
+  the call is blocked).
+- **Residual risk:** a Claude Code version that ignores `onFailure` lets the call run. The minimum
+  version (v2.1.295) is reported by the hooks reference, not verified by the maintainer. Run the
+  README check after each Claude Code upgrade. Only the cannot-start case was tested; crashes,
+  timeouts, and invalid output were not.
+
+## Agent tampering with policy and hook configuration
+
+Found in the smoke test (2026-11-27). The agent whose MCP calls the hook governs can read every
+denial reason. With access to Edit, Write, or Bash, it can also change the files that decide what
+the hook does. The hook never sees those changes, because they don't happen through MCP tools.
+Settings and permission details below were checked against <https://code.claude.com/docs/en/settings>,
+<https://code.claude.com/docs/en/permissions>, and <https://code.claude.com/docs/en/hooks>, fetched
+2026-11-27.
+
+- **Policy and log inside the project directory.** The quick start puts the policy at
+  `.claude/toolcall-policy.yaml` and the optional log under `.claude/`. Both are ordinary files in the
+  working tree. Built-in file tools can edit them, and so can any Bash command. If the policy is
+  rewritten, the next MCP call is decided by the rewritten policy. If the log is rewritten as a whole,
+  `log-verify` passes unless it is given a head hash stored elsewhere (see "Log tampering").
+- **Hook configured in project settings.** `.claude/settings.json` and `.claude/settings.local.json`
+  are files in the project too. Removing the hook entry, narrowing its matcher, or dropping
+  `"onFailure": "block"` turns enforcement off. The settings docs say Claude Code "watches your
+  settings files and reloads them when they change", including edits to `hooks` and `permissions`,
+  so such an edit can take effect in the running session. The same applies to
+  `~/.claude/settings.json`, which the user (and therefore the agent) can also write.
+- **Built-in tools are not covered by the matcher.** `^mcp__` matches only MCP tool names. Bash,
+  Edit, Write, NotebookEdit and the other built-in tools never reach the hook, so the engine makes no
+  decision about them, including the calls that edit the policy, the log, or the settings. Wiring
+  the hook to built-in tools doesn't help: the engine denies every non-MCP name as `not_mcp_tool`,
+  which would block all built-in tool use. It has no rules for them.
+- **Denial reasons are visible to the model.** The hooks docs say `permissionDecisionReason` for
+  `deny` is "shown to Claude", and exit-2 stderr becomes the denial reason. Our reason names the rule
+  id and the rule's `reason` text (never argument values). That tells the agent which rule fired and
+  which file to change. It also helps an agent probe the policy by trying variants. Claude Code also
+  shows the user the denial, as a "hook error" (observed 2026-11-27, `hook-contract.md`).
+
+**What the engine can do:** decide each MCP call it is given from the policy file named on the
+command line, and fail closed if that file is missing, unreadable, or invalid. Keep argument values
+out of reasons and the log. Make whole-log rewrites detectable when the verifier is given an
+externally stored head hash. Keep reasons short and fixed in form.
+
+**What the engine cannot do:** stop writes to its own policy file, its log, or Claude Code's settings.
+It does not see built-in tool calls, runs only when Claude Code starts it, and has no privileges
+beyond the user's. It can't tell whether the policy it reads is the one the user wrote. It can't
+hide the reason from the model and still give a reason: Claude Code shows `deny` reasons to Claude
+by design. Rule ids and `reason` text are policy-author content; write them knowing the agent reads
+them.
+
+**Mitigations outside the engine** (README "Hardening"):
+- Keep the policy outside the project, owned by another account and read-only to the user who runs
+  Claude Code.
+- Configure the hook in user or managed settings, not project settings. Managed settings files are
+  in system directories, and `allowManagedHooksOnly` restricts hooks to managed ones.
+- Add `Edit` deny permission rules for the policy and log paths.
+
+The permissions docs limit how far deny rules go. In Bash they cover redirection targets and file
+commands Claude Code recognizes. They "don't apply to arbitrary subprocesses that read or write files
+indirectly, like a Python or Node script", and a Bash rule "isn't a security boundary around the
+program". File ownership is the only layer here that doesn't depend on Claude Code recognizing the
+command. The log must stay writable by the hook, which runs as the user, so it can only be made
+tamper-evident, not read-only.
+
 ## Log tampering
 
 The hash chain detects edits, insertions, deletions in the middle, and reordering. It does **not**
@@ -103,5 +178,7 @@ are written as-is, so a key name itself can carry data.
   conditioned key deny).
 - IDN hosts, URL path matching, Windows path semantics (each denies; `spec-policy.md` 4.1).
 - Matching on `mcp_server.source`.
-- Protecting the policy file or log from a local attacker with the user's privileges.
+- Protecting the policy file, log, or Claude Code settings from a local attacker with the user's
+  privileges, including the agent through built-in tools (see "Agent tampering with policy and hook
+  configuration"; mitigations are host and OS configuration).
 - Judging intent. The engine matches rules; it does not judge.

@@ -85,7 +85,7 @@ PreToolUse):
 | Decision | What Claude Code does | Who sees the reason | Our exit code |
 |---|---|---|---|
 | `allow` | Skips the permission prompt. Deny/ask permission rules still apply; some actions and `requiresUserInteraction` MCP tools still prompt | Debug log only | 0 |
-| `deny` | Blocks the call | Claude | **2** (JSON on stdout too, reason also on stderr) |
+| `deny` | Blocks the call | Claude (documented); also the user, as a "hook error" (observed 2026-11-27) | **2** (JSON on stdout too, reason also on stderr) |
 | `ask` | Shows the permission prompt, labeled with the hook source | The user, in the prompt | 0 |
 | (no output) | Normal permission flow | n/a | 0 |
 
@@ -125,7 +125,9 @@ Checked word for word against <https://code.claude.com/docs/en/hooks> on 2026-11
 - **`mcp_server`.** Verbatim under "PreToolUse input": "The `mcp_server` field requires Claude
   Code v2.1.274 or later."
 
-Recommended entry, in `.claude/settings.json` (project) or `~/.claude/settings.json` (user):
+Minimal entry, in `.claude/settings.json` (project) or `~/.claude/settings.json` (user). Project
+settings and an in-project policy can be edited by the agent; see README "Hardening" and
+`threat-model.md`:
 
 ```json
 {
@@ -150,6 +152,39 @@ Recommended entry, in `.claude/settings.json` (project) or `~/.claude/settings.j
 `onFailure: "block"` makes a missing binary, crash, or timeout block the call instead of letting it
 through. On Claude Code older than v2.1.295 the field is not available, and a failed hook does not
 block.
+
+## Observed behavior (smoke test, 2026-11-27)
+
+The following were observed in a manual smoke test. They are not documented in the hooks reference.
+The environment is in `smoke-test.md`.
+
+- **Denials show as a "hook error".** Claude Code showed every denial from this hook to the user as a
+  "hook error", together with the reason text. The hooks reference says only that the `deny` reason
+  is "shown to Claude". So the reason reaches both the model and the user, labeled as an error
+  rather than as a policy decision. The user can't tell from that label alone whether the policy
+  denied the call or the hook failed. Run `explain` to see which rule fired.
+- **`mcp_server.source` was `"local"`** for a server added locally. That value is in the documented
+  set above (`local` config scope). v0.1 still only logs `source`.
+- The reason text tells the agent which rule fired. See `threat-model.md`, "Agent tampering with
+  policy and hook configuration".
+
+## Observed behavior: hook fails to start (smoke test, 2026-11-28)
+
+Observed in real Claude Code with a hook `command` that could not start. Only this failure mode
+was tested; crashes, timeouts, other exit codes, and invalid JSON were not. Results and environment
+are in `smoke-test.md`.
+
+- **With `"onFailure": "block"`:** the tool call was blocked. Claude Code showed
+  `hook error: failed; blocking because onFailure is "block"`.
+- **Without `onFailure`:** Claude Code showed "Executable not found in $PATH", and the tool call
+  **ran**. This matches the documented non-blocking error ("The action goes ahead").
+- **No log record.** Neither run wrote a decision-log record, since the hook never ran. A call
+  that ran this way leaves no trace in the log.
+
+So `"onFailure": "block"` is required for fail-closed behavior when the hook cannot start. Residual
+risk: a Claude Code version that ignores the field. The minimum version (v2.1.295) is reported by the
+hooks reference, not verified by the maintainer. See `threat-model.md`, "Hook fails to
+start".
 
 ## Open questions (not guessed)
 
