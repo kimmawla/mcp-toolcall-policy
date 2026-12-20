@@ -93,7 +93,7 @@ jobs:
           path: dist/
       - uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
       # PEP 740 attestations: uv publish uploads any dist/*.publish.attestation it finds.
-      - uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
+      - uses: astral-sh/attest-action@feb3cb0c981e24ce823147a4d0027be06c8276d5 # v0.0.8
       - if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         run: uv publish --trusted-publishing always
 
@@ -126,7 +126,7 @@ jobs:
         with:
           name: dist-server
           path: dist/
-      - uses: astral-sh/attest-action@39b6ce43875c196a579e31635b11aa2a2036384a # v0.0.7
+      - uses: astral-sh/attest-action@feb3cb0c981e24ce823147a4d0027be06c8276d5 # v0.0.8
       - if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         run: uv publish --trusted-publishing always
 
